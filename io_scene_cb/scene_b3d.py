@@ -62,12 +62,9 @@ class MaterialFXFlags(Flag):
     emissive = 32768
 
 class MaterialBlendEnum(Enum):
-    replace = 0
-    alpha = auto()
+    alpha = 0
     multiply = auto()
     add = auto()
-    dot3 = auto()
-    multiply2 = auto()
 
 class TextureTypeEnum(Enum):
     lightmap = 0
@@ -1127,6 +1124,15 @@ def get_mesh(set_gamma, b3d_data, ob, depsgraph, room_scale, armature_ob=None):
                     weight = vertex_group.weight
                     if vertex_group_count > group_index and weight > 0.0:
                             group_name = ob.vertex_groups[group_index].name
+                            if armature_ob and group_name not in armature_ob.data.bones:
+                                root_bone = None
+                                for bone in armature_ob.data.bones:
+                                    if bone.parent is None:
+                                        root_bone = bone
+
+                                if root_bone:
+                                    group_name = root_bone.name
+
                             skin_group = skin_info.get(group_name)
                             if skin_group is None:
                                 skin_group = skin_info[group_name] = []
@@ -1284,7 +1290,7 @@ def get_node_name(ob, room_scale):
 def get_scene_objects(context, set_gamma, b3d_data, node_dict, depsgraph, skin_info, key_info, armature_ob, room_scale, rotation_angle, rotation_axis, parent_ob=None):
     rst, rsr, rss = room_scale.decompose()
     for ob in bpy.context.view_layer.objects:
-        if ob.parent == parent_ob:
+        if ob.parent == parent_ob and ob.hide_get() == False:
             if ob.type == "MESH" and armature_ob is not None and ob.parent == armature_ob:
                 continue
 
@@ -1549,19 +1555,20 @@ def export_scene(context, filepath, use_game_rules, rot_modifier, report):
     mesh_dict = None
     key_dict = defaultdict(list)
     for node_ob in bpy.context.view_layer.objects:
-        if node_ob.type == "MESH" and node_ob.parent and node_ob.parent.type == "ARMATURE" and node_ob.parent.animation_data is not None and node_ob.parent.animation_data.nla_tracks is not None:
-            armature_ob = node_ob.parent
+        if node_ob.hide_get() == False:
+            if node_ob.type == "MESH" and node_ob.parent and node_ob.parent.type == "ARMATURE" and node_ob.parent.animation_data is not None and node_ob.parent.animation_data.nla_tracks is not None:
+                armature_ob = node_ob.parent
 
-            armature_ob.data.pose_position = 'REST'
-            depsgraph.update()
+                armature_ob.data.pose_position = 'REST'
+                depsgraph.update()
 
-            skin_info, mesh_dict = get_mesh(set_gamma, b3d_data, node_ob, depsgraph, room_scale, armature_ob)
+                skin_info, mesh_dict = get_mesh(set_gamma, b3d_data, node_ob, depsgraph, room_scale, armature_ob)
 
-            armature_ob.data.pose_position = 'POSE'
-            depsgraph.update()
+                armature_ob.data.pose_position = 'POSE'
+                depsgraph.update()
 
-        elif node_ob.type == "ARMATURE":
-            gather_keyframe_data(context, node_ob, key_dict, rotation_angle, rotation_axis)
+            elif node_ob.type == "ARMATURE":
+                gather_keyframe_data(context, node_ob, key_dict, rotation_angle, rotation_axis)
 
     get_scene_objects(context, set_gamma, b3d_data, b3d_data["nodes"], depsgraph, skin_info, key_dict, armature_ob, room_scale, rotation_angle, rotation_axis)
 
