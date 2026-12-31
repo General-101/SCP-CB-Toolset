@@ -817,10 +817,14 @@ def export_scene(context, filepath, file_type, use_lightmap_name_override, use_g
                 brx, bry, brz = get_blitz_rot(rot_bb)
                 button_2_angle = (round(brx), round(bry), round(brz))
 
+            door_identifier = -1
+            if -1 <= ob.cb.door_identifier <= 8:
+                door_identifier = ob.cb.door_identifier
+
             entity_dict["entity_type"] = "door"
             entity_dict["position"] = tuple((1.0 / room_scale) * Vector(flip(loc)))
             entity_dict["door_type"] = door_type.value
-            entity_dict["door_identifier"] = ob.cb.door_identifier
+            entity_dict["door_identifier"] = door_identifier
             entity_dict["key_card_level"] = ob.cb.key_card_level
             entity_dict["keypad_code"] = ob.cb.keypad_code
             entity_dict["angle"] = degrees(z)

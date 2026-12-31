@@ -37,6 +37,7 @@ def get_ingame_scale(game_path, filepath, use_game_rules, is_inverse=False):
         npcs_ini.read(npcs_ini_path)
 
     if not str(filepath).startswith(str(game_path)):
+        print("Given input file does not exist within the set game path. No per model fixes are being enabled.")
         return result, rotation_angle, rotation_axis
     filepath_l =  Path(filepath).relative_to(game_path).as_posix()
     if filepath_l == "GFX/173box.b3d":
@@ -286,6 +287,13 @@ def get_ingame_scale(game_path, filepath, use_game_rules, is_inverse=False):
 
         scale_val = (ini_value * game_scale_inverse)
         result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((scale_val, scale_val, scale_val)))
+    elif filepath_l == "GFX/items/Christmas/2536-1.b3d":
+        ini_value = 0.003
+        if items_ini is not None:
+            ini_value = float(items_ini.get("scp2536-1", "scale", fallback=0.003))
+
+        scale_val = (ini_value * game_scale_inverse)
+        result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((scale_val, scale_val, scale_val)))
     elif filepath_l == "GFX/items/Halloween/BoneFlute.b3d":
         ini_value = 0.006
         if items_ini is not None:
@@ -323,6 +331,13 @@ def get_ingame_scale(game_path, filepath, use_game_rules, is_inverse=False):
         ini_value = 0.005
         if items_ini is not None:
             ini_value = float(items_ini.get("syringe", "scale", fallback=0.005))
+
+        scale_val = (ini_value * game_scale_inverse)
+        result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((scale_val, scale_val, scale_val)))
+    elif filepath_l == "GFX/items/Christmas/MusicBox/musicbox.b3d":
+        ini_value = 0.13
+        if items_ini is not None:
+            ini_value = float(items_ini.get("musicbox", "scale", fallback=0.13))
 
         scale_val = (ini_value * game_scale_inverse)
         result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((scale_val, scale_val, scale_val)))
@@ -745,6 +760,8 @@ def get_ingame_scale(game_path, filepath, use_game_rules, is_inverse=False):
         result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((scale_val, scale_val, scale_val)))
         rotation_angle = 90
         rotation_axis = "Z"
+    elif filepath_l == "GFX/npcs/Christmas/SCP2536.b3d":
+        result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((1, 1, 1)))
     elif filepath_l == "GFX/npcs/Halloween/jell066.b3d":
         ini_value = 0.17
         if items_ini is not None:
@@ -772,6 +789,8 @@ def get_ingame_scale(game_path, filepath, use_game_rules, is_inverse=False):
         result = Matrix.LocRotScale(Vector((0, 0, 0)), Euler((0, 0, 0)), Vector((scale_val, scale_val, scale_val)))
         rotation_angle = 90
         rotation_axis = "Z"
+    else:
+        print("filepath does not match base CB asset list. Defaulting to roomscale")
 
     if is_inverse:
         rotation_angle = rotation_angle * -1

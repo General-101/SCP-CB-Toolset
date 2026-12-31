@@ -62,9 +62,12 @@ class MaterialFXFlags(Flag):
     emissive = 32768
 
 class MaterialBlendEnum(Enum):
-    alpha = 0
+    replace = 0
+    alpha = auto()
     multiply = auto()
     add = auto()
+    dot3 = auto()
+    multiply2 = auto()
 
 class TextureTypeEnum(Enum):
     lightmap = 0
@@ -957,7 +960,7 @@ def get_mesh(set_gamma, b3d_data, ob, depsgraph, room_scale, armature_ob=None):
                     mat_r, mat_g, mat_b, mat_a = bdsf_principled.inputs["Base Color"].default_value # Ignore the alpha from here.
                     mat_a = bdsf_principled.inputs["Alpha"].default_value
                     mat_shine = bdsf_principled.inputs["Specular IOR Level"].default_value
-                    mat_blend_type = 1
+                    mat_blend_type = 2
 
                 texture_entries = [lightmap_node, diffuse_node]
                 for texture_entry_idx, texture_entry in enumerate(texture_entries):
@@ -1535,7 +1538,7 @@ def gather_keyframe_data(context, armature, node_data, rotation_angle, rotation_
     scene.frame_set(original_frame)
 
 def export_scene(context, filepath, use_game_rules, rot_modifier, report):
-    game_path = Path(bpy.context.preferences.addons["io_scene_cb"].preferences.game_path)
+    game_path = Path(bpy.context.preferences.addons[__package__].preferences.game_path)
     room_scale, rotation_angle, rotation_axis = get_ingame_scale(game_path, filepath, use_game_rules, True)
     set_gamma = bpy.context.preferences.addons[__package__].preferences.set_gamma
 
@@ -1728,7 +1731,11 @@ def import_scene(context, filepath, fullbright_materials, use_light_radius, rot_
                     if TextureFXFlags.uses_lightmap_uv in tex_flags:
                         texture_type = TextureTypeEnum.lightmap
 
-                    mat_blend = MaterialBlendEnum(material_dict["blend"])
+                    blend_setting = 2
+                    if 0 <= material_dict["blend"] <= 5:
+                        blend_setting = material_dict["blend"]
+
+                    mat_blend = MaterialBlendEnum(blend_setting)
 
                     texture_asset = get_file(ntpath.basename(texture['name']), True, True, directory_path=local_asset_path)
                     if texture_asset:
